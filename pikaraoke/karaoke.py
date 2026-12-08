@@ -38,6 +38,7 @@ from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.queue_manager import QueueManager
 from pikaraoke.lib.song_list import SongList
 from pikaraoke.lib.stream_manager import StreamManager
+from pikaraoke.lib.theme_manager import ThemeManager
 from pikaraoke.lib.youtube_dl import (
     get_search_results,
     get_youtubedl_version,
@@ -258,6 +259,9 @@ class Karaoke:
 
         # Initialize effects manager
         self.effects_manager = EffectsManager(self)
+
+        # Initialize theme manager (UI themes, custom CSS and images)
+        self.theme_manager = ThemeManager()
 
         # Initialize queue manager
         self.queue_manager = QueueManager(

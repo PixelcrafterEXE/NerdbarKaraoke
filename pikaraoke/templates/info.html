@@ -268,6 +268,74 @@
 				updatePhrases(phrases)
 			})
 
+			// Theme & custom styling
+			const themeDescriptions = {{ themes | map(attribute='description') | list | tojson }};
+			const themeIds = {{ themes | map(attribute='id') | list | tojson }};
+			function changeThemePref(pref, val) {
+				return $.get("{{ url_for('preferences.change_preferences') }}", { pref: pref, val: val })
+					.done(function (data) {
+						if (!data[0]) { showNotification(data[1], "is-danger"); return; }
+						showNotification(data[1], "is-success");
+						// Reload so this page also shows the new look
+						setTimeout(function () { location.reload(); }, 600);
+					});
+			}
+			$("#pref-ui-theme").change(function () {
+				const idx = themeIds.indexOf($(this).val());
+				$("#theme-description").text(idx >= 0 ? themeDescriptions[idx] : "");
+				changeThemePref("ui_theme", $(this).val());
+			});
+			$("#pref-custom-css-enabled").click(function () {
+				changeThemePref("custom_css_enabled", $(this).is(":checked") ? "True" : "False");
+			});
+			$(".save-custom-css").click(function (e) {
+				e.preventDefault();
+				const target = $(this).data("target");
+				$.post("{{ url_for('themes.save_custom_css') }}", { target: target, css: $($(this).data("source")).val() })
+					.done(function (data) {
+						showNotification(data[1], data[0] ? "is-success" : "is-danger");
+						if (data[0] && target === "ui" && $("#pref-custom-css-enabled").is(":checked")) {
+							setTimeout(function () { location.reload(); }, 600);
+						}
+					})
+					.fail(function (xhr) {
+						showNotification((xhr.responseJSON && xhr.responseJSON[1]) || "Error", "is-danger");
+					});
+			});
+			function customImageRow(img) {
+				const li = $('<li>').attr("data-name", img.name);
+				li.append($('<img alt="">').attr("src", img.url));
+				li.append($('<code>').text(img.url));
+				li.append($('<a class="delete is-small delete-custom-image">'));
+				return li;
+			}
+			$("#custom-image-upload").change(function () {
+				const file = this.files[0];
+				if (!file) return;
+				const form = new FormData();
+				form.append("image", file);
+				$.ajax({ url: "{{ url_for('themes.upload_image') }}", type: "POST", data: form, processData: false, contentType: false })
+					.done(function (data) {
+						showNotification(data[1], data[0] ? "is-success" : "is-danger");
+						if (data[0]) {
+							$('#custom-image-list li[data-name="' + data[2].name + '"]').remove();
+							$("#custom-image-list").append(customImageRow(data[2]));
+						}
+					})
+					.fail(function (xhr) {
+						showNotification((xhr.responseJSON && xhr.responseJSON[1]) || "Error", "is-danger");
+					})
+					.always(() => { this.value = ""; });
+			});
+			$("#custom-image-list").on("click", ".delete-custom-image", function () {
+				const li = $(this).closest("li");
+				$.ajax({ url: "/themes/images/" + encodeURIComponent(li.data("name")), type: "DELETE" })
+					.done(function (data) {
+						showNotification(data[1], data[0] ? "is-success" : "is-danger");
+						if (data[0]) li.remove();
+					});
+			});
+
 			// Fetch system stats asynchronously
 			$.getJSON("{{ url_for('info.get_system_stats') }}", function(data) {
 				if (data.error) {
@@ -577,6 +645,74 @@
 			</div>
 
 			</div>
+			</div>
+
+			<hr class="my-0">
+			<header class="card-header py-3 px-5 collapsible-header is-collapsed">
+				<h3 class="m-0">{# MSG: Title text for the theme / custom styling section of preferences #}{% trans %}Theme & custom styling{% endtrans %}</h3>
+			</header>
+			<div class="card-content collapsible-content">
+				<div class="content">
+					<div class="user-preference-container is-align-items-center">
+						<div class="select">
+							<select id="pref-ui-theme" data-start-value="{{ ui_theme }}">
+								{# MSG: Option in the theme dropdown for the standard look without a theme #}
+								<option value="none" {% if ui_theme == "none" %}selected{% endif %}>{% trans %}Default (no theme){% endtrans %}</option>
+								{% for t in themes %}
+								<option value="{{ t.id }}" title="{{ t.description }}" {% if ui_theme == t.id %}selected{% endif %}>{{ t.name }}{% if not t.builtin %} ({% trans %}custom{% endtrans %}){% endif %}</option>
+								{% endfor %}
+							</select>
+						</div>
+						<label class="label" for="pref-ui-theme">
+							{# MSG: Label for the theme dropdown #}{% trans %}Theme for the web app and the splash screen, applied to every device{% endtrans %}
+						</label>
+					</div>
+					<p class="is-size-7 has-text-grey-light" id="theme-description">
+						{% for t in themes %}{% if t.id == ui_theme %}{{ t.description }}{% endif %}{% endfor %}
+					</p>
+					<p class="is-size-7 has-text-grey-light">
+						{# MSG: Help text describing where hosts can put their own themes #}
+						{% trans %}To add your own theme, create a folder with a theme.json and optional ui.css, splash.css and splash.js in the themes folder of the PiKaraoke data directory.{% endtrans %}
+					</p>
+
+					<hr>
+
+					<div class="user-preference-container">
+						<input id="pref-custom-css-enabled" type="checkbox" class="checkbox" data-pref="custom_css_enabled" {% if custom_css_enabled == True %}checked{% endif %}>
+						<label class="label" for="pref-custom-css-enabled">{# MSG: Checkbox label which enables the host's custom CSS #}{% trans %}Enable custom CSS (applied on top of the theme){% endtrans %}</label>
+					</div>
+
+					<h5>{# MSG: Label for the custom CSS textarea for the web app #}{% trans %}Custom CSS for the web app{% endtrans %}</h5>
+					<textarea id="custom-css-ui" class="textarea is-family-monospace is-size-7" rows="8" spellcheck="false" placeholder=".navbar { background: #333; }">{{ custom_ui_css }}</textarea>
+					<a class="button is-primary is-small mt-2 save-custom-css" data-target="ui" data-source="#custom-css-ui">{% trans %}Save web app CSS{% endtrans %}</a>
+
+					<h5 class="mt-4">{# MSG: Label for the custom CSS textarea for the splash screen #}{% trans %}Custom CSS for the splash screen{% endtrans %}</h5>
+					<textarea id="custom-css-splash" class="textarea is-family-monospace is-size-7" rows="8" spellcheck="false" placeholder="#logo-container img.logo { filter: drop-shadow(0 0 20px gold); }">{{ custom_splash_css }}</textarea>
+					<a class="button is-primary is-small mt-2 save-custom-css" data-target="splash" data-source="#custom-css-splash">{% trans %}Save splash screen CSS{% endtrans %}</a>
+
+					<hr>
+
+					<h5>{# MSG: Title of the custom images section #}{% trans %}Custom images{% endtrans %}</h5>
+					<p class="is-size-7 has-text-grey-light">
+						{# MSG: Help text for custom image uploads #}
+						{% trans %}Upload images and reference them from your custom CSS, e.g. background-image: url("/custom/images/name.png");{% endtrans %}
+					</p>
+					<div class="file is-small mb-3">
+						<label class="file-label">
+							<input id="custom-image-upload" class="file-input" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,image/*">
+							<span class="file-cta"><span class="file-label">{% trans %}Upload image…{% endtrans %}</span></span>
+						</label>
+					</div>
+					<ul id="custom-image-list" class="custom-image-list">
+						{% for name in custom_images %}
+						<li data-name="{{ name }}">
+							<img src="{{ url_for('themes.custom_image', filename=name) }}" alt="">
+							<code>/custom/images/{{ name }}</code>
+							<a class="delete is-small delete-custom-image" title="{% trans %}Delete{% endtrans %}"></a>
+						</li>
+						{% endfor %}
+					</ul>
+				</div>
 			</div>
 
 			<hr class="my-0">
@@ -1065,6 +1201,27 @@
 		color: #bbb !important;
 	}
 	/* Collapsible sections */
+	.custom-image-list {
+		list-style: none !important;
+		margin-left: 0 !important;
+	}
+	.custom-image-list li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 6px;
+	}
+	.custom-image-list img {
+		width: 48px;
+		height: 48px;
+		object-fit: contain;
+		background: rgba(255, 255, 255, 0.08);
+		border-radius: 6px;
+	}
+	.custom-image-list code {
+		flex: 1;
+		word-break: break-all;
+	}
 	.collapsible-header {
 		cursor: pointer;
 		display: flex;

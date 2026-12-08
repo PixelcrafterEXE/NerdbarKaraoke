@@ -308,7 +308,7 @@
 		<hr />
 	</div>
 	<div class="column is-one-quarter has-text-centered control-box" style="display: none;">
-		<img id="bowser-gif" src="{{ url_for('static', filename='images/boswer.gif') }}" alt="Bowser dancing" />
+		<img id="bowser-gif" src="{{ (theme_ui.images.dancer if theme_ui else None) or url_for('static', filename='images/boswer.gif') }}" alt="Bowser dancing" />
 	</div>
 </div>
 

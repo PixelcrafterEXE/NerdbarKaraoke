@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="dark">
+<html data-theme="dark" data-ui-theme="{{ theme_ui.theme if theme_ui else 'none' }}">
 
 <head>
   {% if title %}
@@ -15,7 +15,9 @@
   <link rel="stylesheet" href="{{  url_for('static', filename='bulma.min.css') }}">
   <link rel="stylesheet" href="{{  url_for('static', filename='bulma-dark.css') }}">
   <link rel="stylesheet" href="{{  url_for('static', filename='custom.css') }}">
-  <link rel="icon" type="image/png" href="{{  url_for('static', filename='images/microphone.png') }}">
+  {% set default_favicon = url_for('static', filename='images/microphone.png') %}
+  {% set page_theme = (theme_splash if blank_page else theme_ui) or {} %}
+  <link rel="icon" type="image/png" data-theme-image="favicon" data-default-src="{{ default_favicon }}" href="{{ (page_theme.images or {}).favicon or default_favicon }}">
   <link rel="stylesheet" href="{{  url_for('static', filename='fontello/css/fontello.css') }}?v=2">
 
   {% block styles %}
@@ -151,6 +153,15 @@
     });
   </script>
   {% block scripts %}
+  {% endblock %}
+
+  {# Active UI theme + host custom CSS. Loaded last so they can override page styles. #}
+  {% block theme_assets %}
+  {% if theme_ui %}
+  {% for href in theme_ui.css %}<link rel="stylesheet" href="{{ href }}" data-theme-asset>
+  {% endfor %}{% for src in theme_ui.js %}<script src="{{ src }}" data-theme-asset></script>
+  {% endfor %}
+  {% endif %}
   {% endblock %}
 </head>
 

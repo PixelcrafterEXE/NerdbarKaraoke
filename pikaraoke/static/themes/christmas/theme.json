@@ -1,0 +1,10 @@
+{
+  "name": "Christmas",
+  "description": "Evergreen and cranberry palette with twinkling fairy lights and holly for the web app; gentle snowfall, a string of lights and a soft snow drift on the splash screen.",
+  "author": "PiKaraoke",
+  "images": {
+    "favicon": "images/favicon.png",
+    "dancer": "images/dancer.gif",
+    "logo": "images/logo.png"
+  }
+}

@@ -70,6 +70,8 @@ class PreferenceManager:
         "llm_rename_model": "qwen:14b",  # Ollama model used for auto-rename/tagging suggestions
         "llm_auto_tag_enabled": True,  # auto-tag (genre/mood/language/duet) newly downloaded songs
         "tag_min_count": 1,  # hide genre/mood/language tags used by fewer than this many songs
+        "ui_theme": "none",  # theme id from static/themes or <data_dir>/themes ("none" = default look)
+        "custom_css_enabled": False,  # apply host custom CSS/images from <data_dir>/custom
     }
 
     def __init__(self, config_file_path: str = "config.ini", target: object | None = None) -> None:

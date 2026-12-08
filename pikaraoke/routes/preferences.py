@@ -4,6 +4,8 @@ import flask_babel
 from flask import Blueprint, flash, jsonify, redirect, request, url_for
 
 from pikaraoke.lib.current_app import get_karaoke_instance, is_admin
+from pikaraoke.lib.theme_manager import ThemeManager
+from pikaraoke.routes.themes import THEME_PREFERENCES, broadcast_theme_change
 
 preferences_bp = Blueprint("preferences", __name__)
 
@@ -66,7 +68,14 @@ def change_preferences():
         if preference == "queue_closing_time":
             val = val.strip()
 
+        if preference == "ui_theme":
+            val = val.strip() or ThemeManager.NO_THEME
+            if val != ThemeManager.NO_THEME and not k.theme_manager.theme_dir(val):
+                return jsonify([False, _("Unknown theme")])
+
         success, message = k.preferences.set(preference, val)
+        if success and preference in THEME_PREFERENCES:
+            broadcast_theme_change(k)
         return jsonify([success, message])
     else:
         # MSG: Message shown after trying to change preferences without admin permissions.
@@ -89,6 +98,7 @@ def clear_preferences():
         success, message = k.preferences.reset_all()
         if success:
             k.update_now_playing_socket()
+            broadcast_theme_change(k)
         flash(message, "is-success" if success else "is-danger")
     else:
         # MSG: Message shown after trying to clear preferences without admin permissions.

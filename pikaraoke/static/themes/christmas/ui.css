@@ -1,0 +1,289 @@
+/* ===================================================================
+   Christmas theme – web app
+   Evergreen night background, cranberry accents, gold highlights,
+   fairy lights under the navbar and a holly sprig on the main card.
+   All rules are scoped to html[data-ui-theme="christmas"] so they win
+   over page-level <style> blocks without needing !important.
+   =================================================================== */
+
+html[data-ui-theme="christmas"] {
+  --xmas-night: #101a17;
+  --xmas-pine: #17241f;
+  --xmas-pine-2: #1d2d27;
+  --xmas-pine-3: #253a32;
+  --xmas-cranberry: #a8233b;
+  --xmas-cranberry-2: #c2304a;
+  --xmas-gold: #e6c06a;
+  --xmas-gold-2: #f3d78f;
+  --xmas-snow: #f4f7f5;
+
+  /* Re-map the bulma-dark variables */
+  --dark-bg-primary: var(--xmas-night);
+  --dark-bg-secondary: var(--xmas-pine);
+  --dark-bg-tertiary: var(--xmas-pine-2);
+  --dark-text-secondary: var(--xmas-snow);
+  --dark-text-muted: #9fb3aa;
+  --dark-border: #3b5248;
+  --dark-border-light: #5d7a6d;
+  --dark-primary: var(--xmas-cranberry);
+  --dark-link: var(--xmas-gold);
+  --dark-link-hover: var(--xmas-gold-2);
+  --dark-success: #3fa46a;
+
+  /* Re-map the nerdBar accent variables from custom.css */
+  --menu-accent: var(--xmas-cranberry);
+  --menu-accent-text: #ffffff;
+  --warning-accent: var(--xmas-gold);
+  --warning-accent-contrast: #1a1206;
+
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(230, 192, 106, 0.10), transparent 55%),
+    var(--xmas-night);
+  background-attachment: fixed;
+  accent-color: var(--xmas-cranberry);
+}
+
+html[data-ui-theme="christmas"] body {
+  background: transparent;
+}
+
+/* ---------- Drifting snowflake background ----------
+   Two fixed layers of the tiled pattern, each translated by exactly one
+   tile per loop so the animation repeats seamlessly. Transforms only, so it
+   stays on the GPU and doesn't repaint the page. */
+html[data-ui-theme="christmas"] body::before,
+html[data-ui-theme="christmas"] body::after {
+  content: "";
+  position: fixed;
+  top: -280px;
+  left: -260px;
+  right: 0;
+  bottom: 0;
+  background: url("images/snowflakes.svg") repeat;
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform;
+  animation: xmas-snow-drift 60s linear infinite;
+}
+
+/* Nearer, bigger, faster layer for a bit of depth */
+html[data-ui-theme="christmas"] body::after {
+  top: -560px;
+  left: -520px;
+  background-size: 520px 560px;
+  background-position: 130px 90px;
+  opacity: 0.7;
+  animation-name: xmas-snow-drift-near;
+  animation-duration: 75s;
+}
+
+@keyframes xmas-snow-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(260px, 280px, 0); }
+}
+
+@keyframes xmas-snow-drift-near {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(520px, 560px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-theme="christmas"] body::before,
+  html[data-ui-theme="christmas"] body::after {
+    animation: none;
+  }
+}
+
+html[data-ui-theme="christmas"] ::selection {
+  background: rgba(168, 35, 59, 0.6);
+  color: #fff;
+}
+
+/* ---------- Navbar with a string of fairy lights ---------- */
+html[data-ui-theme="christmas"] .navbar {
+  position: relative;
+  background: linear-gradient(180deg, var(--xmas-cranberry-2) 0%, var(--xmas-cranberry) 60%, #8c1c31 100%);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  margin-bottom: 26px;
+}
+
+/* custom.css paints .navbar-menu with a solid accent; let the gradient show through */
+@media screen and (min-width: 1024px) {
+  html[data-ui-theme="christmas"] .navbar-menu {
+    background-color: transparent !important;
+  }
+}
+
+html[data-ui-theme="christmas"] .navbar::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  /* hang fully below the navbar; the wire's peaks (y=3 in the svg) touch its edge */
+  top: calc(100% - 3px);
+  height: 26px;
+  background: url("images/lights.svg") repeat-x left top;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-ui-theme="christmas"] .navbar-item,
+html[data-ui-theme="christmas"] .navbar-burger,
+html[data-ui-theme="christmas"] .navbar .icon {
+  color: #fff !important;
+}
+
+html[data-ui-theme="christmas"] .navbar-item:hover,
+html[data-ui-theme="christmas"] .navbar-item.is-active,
+html[data-ui-theme="christmas"] .navbar-item:hover .icon,
+html[data-ui-theme="christmas"] .navbar-item.is-active .icon {
+  color: var(--xmas-gold-2) !important;
+  background-color: rgba(0, 0, 0, 0.14) !important;
+}
+
+@media screen and (max-width: 1023px) {
+  html[data-ui-theme="christmas"] .navbar-menu {
+    background-color: #8c1c31 !important;
+  }
+}
+
+/* ---------- Main card ---------- */
+html[data-ui-theme="christmas"] .box {
+  position: relative;
+  background: linear-gradient(180deg, var(--xmas-pine-2), var(--xmas-pine));
+  border: 1px solid rgba(230, 192, 106, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-ui-theme="christmas"] .container > .box::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 14px;
+  width: 58px;
+  height: 44px;
+  background: url("images/holly.svg") no-repeat center / contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+
+html[data-ui-theme="christmas"] .container > .box > .title {
+  color: var(--xmas-snow);
+  padding-right: 60px;
+}
+
+html[data-ui-theme="christmas"] .card {
+  background-color: var(--xmas-pine);
+  border-color: var(--xmas-pine-3);
+}
+
+html[data-ui-theme="christmas"] .box.has-background-dark,
+html[data-ui-theme="christmas"] .has-background-dark {
+  background-color: var(--xmas-pine) !important;
+}
+
+/* ---------- Typography & links ---------- */
+html[data-ui-theme="christmas"] a {
+  color: var(--xmas-gold);
+}
+
+html[data-ui-theme="christmas"] a:hover {
+  color: var(--xmas-gold-2);
+}
+
+html[data-ui-theme="christmas"] .control-box a {
+  color: #d7e2dc;
+}
+
+html[data-ui-theme="christmas"] .control-box a:hover {
+  color: var(--xmas-gold);
+}
+
+/* ---------- Buttons ---------- */
+html[data-ui-theme="christmas"] .button.is-primary {
+  background: linear-gradient(180deg, var(--xmas-cranberry-2), var(--xmas-cranberry));
+  color: #fff;
+  border-color: transparent;
+}
+
+html[data-ui-theme="christmas"] .button.is-primary:hover {
+  background: linear-gradient(180deg, #d23a55, #b02842);
+}
+
+html[data-ui-theme="christmas"] .button.is-success {
+  background-color: #2f8a55;
+  color: #fff;
+}
+
+html[data-ui-theme="christmas"] .button.is-success:hover {
+  background-color: #35995e;
+}
+
+html[data-ui-theme="christmas"] .button.is-info {
+  background-color: #2b6f8f;
+}
+
+html[data-ui-theme="christmas"] .button:focus-visible,
+html[data-ui-theme="christmas"] .input:focus,
+html[data-ui-theme="christmas"] .textarea:focus,
+html[data-ui-theme="christmas"] .select select:focus {
+  border-color: var(--xmas-gold);
+  box-shadow: 0 0 0 2px rgba(230, 192, 106, 0.25);
+}
+
+/* ---------- Tables / lists ---------- */
+html[data-ui-theme="christmas"] tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+html[data-ui-theme="christmas"] .tag.is-primary {
+  background-color: var(--xmas-cranberry);
+}
+
+html[data-ui-theme="christmas"] progress.progress::-webkit-progress-value {
+  background-color: var(--xmas-cranberry-2);
+}
+
+html[data-ui-theme="christmas"] progress.progress::-moz-progress-bar {
+  background-color: var(--xmas-cranberry-2);
+}
+
+/* ---------- Page specific harmonising ---------- */
+html[data-ui-theme="christmas"] .queue-mode-card {
+  background: linear-gradient(135deg, var(--xmas-pine-2) 0%, var(--xmas-pine-3) 100%);
+  border-color: rgba(230, 192, 106, 0.2);
+}
+
+html[data-ui-theme="christmas"] .queue-mode-card__mode {
+  color: var(--xmas-gold-2);
+  background: rgba(230, 192, 106, 0.12);
+}
+
+html[data-ui-theme="christmas"] .queue-own-song {
+  box-shadow: inset 0 0 0 1px rgba(230, 192, 106, 0.4);
+  background: linear-gradient(90deg, rgba(230, 192, 106, 0.12), rgba(230, 192, 106, 0.02));
+}
+
+html[data-ui-theme="christmas"] .selectize-input,
+html[data-ui-theme="christmas"] .selectize-dropdown,
+html[data-ui-theme="christmas"] .selectize-dropdown-content,
+html[data-ui-theme="christmas"] .selectize-option {
+  background-color: var(--xmas-pine-2) !important;
+}
+
+html[data-ui-theme="christmas"] .selectize-input.focus {
+  border-color: var(--xmas-gold) !important;
+  box-shadow: 0 0 0 2px rgba(230, 192, 106, 0.2) !important;
+}
+
+html[data-ui-theme="christmas"] #youtube-link {
+  color: var(--xmas-gold);
+}
+
+html[data-ui-theme="christmas"] .optgroup-header {
+  color: var(--xmas-gold-2);
+}
+
+html[data-ui-theme="christmas"] .collapsible-header:hover {
+  background-color: rgba(230, 192, 106, 0.05);
+}

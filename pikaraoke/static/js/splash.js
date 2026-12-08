@@ -638,6 +638,9 @@ const setupSocketEvents = () => {
     console.log('Socket connected');
     socket.emit("register_splash");
   });
+  socket.on('theme_changed', (assets) => {
+    if (window.PikaraokeTheme && assets) PikaraokeTheme.apply(assets.splash);
+  });
   socket.on('splash_role', (role) => {
     isMaster = (role === "master");
     console.log("Splash role assigned:", role, isMaster ? "(Master active)" : "(Slave active - read-only)");

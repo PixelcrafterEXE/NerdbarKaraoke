@@ -65,7 +65,15 @@
   };
 </script>
 <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
-{% endblock %} {% block body %}
+{% endblock %}
+{% block theme_assets %}
+<script src="{{ url_for('static', filename='theme-runtime.js') }}"></script>
+<script>PikaraokeTheme._setInitial({{ theme_splash.theme | tojson }});</script>
+{% for href in theme_splash.css %}<link rel="stylesheet" href="{{ href }}" data-theme-asset>
+{% endfor %}{% for src in theme_splash.js %}<script src="{{ src }}" defer data-theme-asset></script>
+{% endfor %}
+{% endblock %}
+{% block body %}
 <div id="top-container" class="overlay">
   <div
     id="now-playing"
@@ -88,9 +96,13 @@
   </div>
 </div>
 
+<!-- Decorative layer for theme overlays (populated by theme splash.js). Sits above the
+     background video but below the logo, overlays and the karaoke video. -->
+<div id="theme-layer" aria-hidden="true"></div>
+
 <div id="logo-container">
   <div class="logo-stack">
-    <img class="logo" src="{{ url_for('images.logo') }}" width="500px" alt="logo" />
+    <img class="logo" src="{{ theme_splash.images.logo or url_for('images.logo') }}" data-theme-image="logo" data-default-src="{{ url_for('images.logo') }}" width="500px" alt="logo" />
     <div id="waiting-for-microphone" class="has-text-centered" style="display: none; margin-top: 20px; padding: 20px; background-color: rgba(0,0,0,0.7); border-radius: 10px;">
     </div>
     {% if motd %}
@@ -340,6 +352,13 @@
     background-color: black;
     display: flex;
     align-items: center;
+  }
+  #theme-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
   }
   #bg-video-container {
     z-index: 0;

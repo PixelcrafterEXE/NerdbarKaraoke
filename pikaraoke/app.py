@@ -47,6 +47,7 @@ from pikaraoke.routes.search import search_bp
 from pikaraoke.routes.socket_events import setup_socket_events
 from pikaraoke.routes.splash import splash_bp
 from pikaraoke.routes.stream import stream_bp
+from pikaraoke.routes.themes import build_theme_assets, themes_bp
 
 _ = flask_babel.gettext
 
@@ -146,6 +147,22 @@ app.register_blueprint(controller_bp)
 app.register_blueprint(nowplaying_bp)
 app.register_blueprint(microphone_bp)
 app.register_blueprint(effects_bp)
+app.register_blueprint(themes_bp)
+
+
+@app.context_processor
+def inject_theme_assets():
+    """Inject the active theme's web-app and splash assets into templates."""
+    try:
+        k = get_karaoke_instance()
+        return {
+            "theme_ui": build_theme_assets(k, "ui"),
+            "theme_splash": build_theme_assets(k, "splash"),
+        }
+    except Exception:
+        logging.exception("Failed to resolve theme assets")
+        empty = {"theme": "none", "css": [], "js": [], "images": {}}
+        return {"theme_ui": empty, "theme_splash": empty}
 
 
 @app.context_processor

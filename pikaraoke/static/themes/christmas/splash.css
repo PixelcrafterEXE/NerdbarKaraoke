@@ -1,0 +1,108 @@
+/* ===================================================================
+   Christmas theme – splash screen
+   The decorative layer (#theme-layer) sits above the background video
+   and below the logo / overlays / karaoke video, so the decoration is
+   only visible while idle and never covers lyrics.
+   =================================================================== */
+
+/* ---------- Overlay elements created by splash.js ---------- */
+html[data-ui-theme="christmas"] .xmas-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8, 18, 14, 0.55) 100%),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 196, 110, 0.10), transparent 45%);
+}
+
+html[data-ui-theme="christmas"] .xmas-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-ui-theme="christmas"] .xmas-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+html[data-ui-theme="christmas"] .xmas-lights .bulb {
+  animation: xmas-twinkle var(--twinkle, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+html[data-ui-theme="christmas"] .xmas-lights .glow {
+  animation: xmas-glow var(--twinkle, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes xmas-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@keyframes xmas-glow {
+  from { opacity: 0.08; }
+  to { opacity: 0.38; }
+}
+
+html[data-ui-theme="christmas"] .xmas-drift {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 11vh;
+  min-height: 60px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-theme="christmas"] .xmas-lights .bulb,
+  html[data-ui-theme="christmas"] .xmas-lights .glow {
+    animation: none;
+  }
+}
+
+/* ---------- Gentle restyle of the existing splash UI ---------- */
+html[data-ui-theme="christmas"] #logo-container img.logo {
+  filter: drop-shadow(0 0 22px rgba(255, 214, 140, 0.28));
+}
+
+html[data-ui-theme="christmas"] #qr-code img {
+  outline: 3px solid #e6c06a;
+  box-shadow: 0 0 0 9px rgba(168, 35, 59, 0.85);
+}
+
+/* The URL under the QR code sits on top of the snow drift: give it a dark pill */
+html[data-ui-theme="christmas"] #qr-code .stroke > div {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 8px 3px 2px;
+  border-radius: 6px;
+  background: rgba(12, 22, 18, 0.85);
+  color: #fff;
+}
+
+html[data-ui-theme="christmas"] #up-next {
+  background: linear-gradient(180deg, rgba(23, 36, 31, 0.92), rgba(12, 22, 18, 0.92));
+  border: 1px solid rgba(230, 192, 106, 0.45);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-ui-theme="christmas"] #up-next-song {
+  color: #f3d78f !important;
+}
+
+html[data-ui-theme="christmas"] #up-next-singer,
+html[data-ui-theme="christmas"] #up-next .has-text-success {
+  color: #ff8a98 !important;
+}
+
+html[data-ui-theme="christmas"] .motd-text {
+  color: #f3d78f !important;
+}
+
+html[data-ui-theme="christmas"] .motd-under-logo {
+  background: rgba(23, 36, 31, 0.75);
+  border: 1px solid rgba(230, 192, 106, 0.35);
+}
